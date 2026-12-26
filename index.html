@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f7f3" />
+    <meta name="description" content="Michi – Reiseplanung, Lieblingsorte und gemeinsame Ausgaben an einem Ort." />
+    <title>Michi – Gemeinsam unterwegs</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23dfece2'/%3E%3Ctext x='32' y='47' text-anchor='middle' font-size='48' fill='%23427159'%3E%E2%9C%B3%3C/text%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="place-links.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#overview" aria-label="Michi Startseite"><span class="brand-mark">✳</span><span>michi<span class="brand-dot">.</span></span></a>
+        <div class="sidebar-label">DEIN REISEBEGLEITER</div>
+        <nav class="navigation" aria-label="Hauptnavigation">
+          <a href="#overview" data-nav="overview"><span class="nav-icon">◫</span> Übersicht</a>
+          <a href="#itinerary" data-nav="itinerary"><span class="nav-icon">⌁</span> Reiseplan</a>
+          <a href="#places" data-nav="places"><span class="nav-icon">⌖</span> Orte entdecken</a>
+          <a href="#expenses" data-nav="expenses"><span class="nav-icon">◷</span> Ausgaben</a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="sidebar-note"><span>✦</span><p><strong>Der Weg ist das Ziel.</strong><br />Mach diese Reise zu eurer.</p></div>
+          <div class="privacy-note"><span>◌</span> Lokal auf diesem Gerät gespeichert</div>
+        </div>
+      </aside>
+      <main class="main-content">
+        <header class="topbar"><div><span class="topbar-kicker">DEIN KLEINES REISEZENTRUM</span><span class="topbar-title">Schön, dass du da bist <span>✳</span></span></div><button class="trip-pill" id="edit-trip-button" type="button"><span class="trip-pill-icon">✈</span><span id="trip-name-header"></span><span>⌄</span></button></header>
+        <div id="app" aria-live="polite"></div>
+        <footer>Mit Vorfreude geplant <span>✳</span> <span>michi</span></footer>
+      </main>
+    </div>
+    <nav class="mobile-nav" aria-label="Mobile Navigation">
+      <a href="#overview" data-nav="overview"><span>◫</span>Start</a><a href="#itinerary" data-nav="itinerary"><span>⌁</span>Plan</a><a href="#places" data-nav="places"><span>⌖</span>Orte</a><a href="#expenses" data-nav="expenses"><span>◷</span>Ausgaben</a>
+    </nav>
+    <dialog id="modal"><div class="modal-content"><div class="modal-heading"><div><span class="eyebrow" id="modal-eyebrow">DEINE REISE</span><h2 id="modal-title"></h2></div><button class="icon-button" id="close-modal" type="button" aria-label="Schließen">×</button></div><div id="modal-body"></div></div></dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
