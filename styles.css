@@ -81,6 +81,7 @@ a { color: inherit; text-decoration: none; }
 .route-list { display: grid; }
 .route-item { display: flex; align-items: center; position: relative; gap: 14px; min-height: 70px; }
 .route-item:not(:last-child)::before { content: ""; position: absolute; top: 50px; left: 17px; height: 24px; border-left: 1px dashed #b7cbb8; }
+.route-item-editable:not(:last-child)::before { display: none; }
 .route-number { flex: 0 0 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: #eef4ed; color: #527d5c; font-size: 11px; font-weight: 700; }
 .route-info, .place-info { flex: 1; min-width: 0; }
 .route-info strong, .place-info strong { display: block; color: #34483a; font-size: 13px; overflow-wrap: anywhere; }
@@ -102,7 +103,15 @@ a { color: inherit; text-decoration: none; }
 .page-heading > div { min-width: 0; }
 .page-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(260px, .7fr); gap: 16px; }
 .stack { display: grid; align-content: start; gap: 16px; min-width: 0; }
-.route-controls { display: flex; gap: 4px; flex-shrink: 0; }
+.route-item-editable { flex-wrap: wrap; gap: 10px 14px; padding: 8px 0; }
+.route-toggle { min-height: 40px; padding: 8px 12px; border: 1px solid #dfe7dd; border-radius: 100px; background: #fff; color: #3c7051; font-size: 11px; font-weight: 700; }
+.route-toggle:hover { background: #f2f6ef; }
+.route-controls { display: flex; flex-basis: 100%; flex-wrap: wrap; gap: 8px; padding: 0 0 4px 50px; }
+.route-controls[hidden] { display: none; }
+.route-controls button { min-height: 40px; padding: 8px 12px; border: 1px solid #e0e7de; border-radius: 10px; background: #f8faf7; color: #3b5f49; font-size: 11px; font-weight: 700; }
+.route-controls button:hover:not(:disabled) { background: #eaf2e8; }
+.route-controls button:disabled { opacity: .45; cursor: not-allowed; }
+.route-controls .route-remove { color: #a34a40; }
 .icon-button { width: 36px; height: 36px; flex-shrink: 0; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; background: #f4f7f2; color: #697e6e; font-size: 17px; }
 .icon-button:hover { background: #e5eee4; color: #345e43; }
 .icon-button:disabled { opacity: .38; cursor: not-allowed; }
@@ -117,6 +126,11 @@ a { color: inherit; text-decoration: none; }
 .station-list a:hover strong { text-decoration: underline; }
 .station-list strong { font-size: 12px; }
 .station-list p { margin: 5px 0 0; color: #65766a; font-size: 11px; line-height: 1.6; }
+.places-page { grid-template-columns: 1fr; gap: 28px; }
+.places-page > .stack { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.recommendations-heading { margin-bottom: 18px; }
+.recommendations-heading h2 { margin: 0; color: #2c3b31; font: 600 21px/1.2 Outfit, sans-serif; letter-spacing: -.35px; }
+.recommendations-heading p { margin: 7px 0 0; color: #65766a; font-size: 12px; line-height: 1.5; }
 .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
 .filter { min-height: 38px; padding: 8px 15px; border: 1px solid #e0e7de; border-radius: 100px; background: #fff; color: #64766a; font-size: 11px; font-weight: 700; }
 .filter:hover { border-color: #93ad98; }
@@ -190,13 +204,13 @@ dialog::backdrop { background: #1b3028a6; }
   .overview-heading h1, .page-heading h1 { font-size: 34px; letter-spacing: -1.1px; }
   .overview-heading p, .page-heading p { font-size: 13px; }
   .overview-heading-note { display: none; }
-  .hero { min-height: 330px; border-radius: 16px; background-position: 58% center; }
+  .hero { min-height: 225px; border-radius: 16px; background-position: 58% center; }
   .hero::before { background: linear-gradient(90deg, rgba(20,37,29,.82), rgba(20,37,29,.35) 85%), linear-gradient(0deg, rgba(20,37,29,.3), transparent); }
-  .hero-content { padding: 27px; }
-  .hero h2 { font-size: 40px; letter-spacing: -1.4px; }
-  .hero p { max-width: 255px; font-size: 13px; }
-  .hero-caption { right: 20px; top: 23px; bottom: auto; font-size: 8px; }
-  .overview-intro { margin: 37px 0 17px; }
+  .hero-content { padding: 22px; }
+  .hero h2 { margin: 10px 0 8px; font-size: 32px; letter-spacing: -1.1px; }
+  .hero p { max-width: 255px; margin-bottom: 14px; font-size: 12px; }
+  .hero-caption { display: none; }
+  .overview-intro { margin: 25px 0 17px; }
   .section-title { font-size: 23px; }
   .overview-intro .text-link { font-size: 11px; }
   .stats { gap: 8px; }
@@ -229,13 +243,12 @@ dialog::backdrop { background: #1b3028a6; }
   .place-grid { grid-template-columns: 1fr; }
   .trip-pill { max-width: 150px; }
   .overview-heading h1, .page-heading h1 { font-size: 30px; }
-  .hero h2 { font-size: 35px; }
+  .hero h2 { font-size: 30px; }
   .overview-intro .text-link { white-space: normal; text-align: right; }
 }
 
 @media (max-width: 450px) {
-  .route-item-editable { flex-wrap: wrap; gap: 8px 12px; padding: 8px 0; }
-  .route-item-editable .route-controls { flex-basis: 100%; justify-content: flex-end; }
+  .route-controls { padding-left: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -35,6 +35,7 @@ function loadState() {
 let state = loadState();
 let filter = 'Alle';
 let selectedPlaceId = state.places[0]?.id;
+let editingCityId = null;
 const app = document.querySelector('#app');
 const modal = document.querySelector('#modal');
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
@@ -72,7 +73,8 @@ function routeList(editable = false) {
   return state.cities.map((city, index) => {
     const dates = [city.start, city.end].filter(Boolean).map((date) => new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))).join(' – ');
     const detail = [dates, city.note].filter(Boolean).join(' · ') || 'Dein nächstes Abenteuer';
-    return `<div class="route-item${editable ? ' route-item-editable' : ''}"><span class="route-number">${String(index + 1).padStart(2, '0')}</span><div class="route-info"><strong>${escapeHtml(city.name)}</strong><small>${escapeHtml(detail)}</small></div>${editable ? `<div class="route-controls"><button class="icon-button" data-action="edit-city" data-index="${index}" aria-label="${escapeHtml(city.name)} bearbeiten">✎</button><button class="icon-button" data-action="move-city" data-index="${index}" data-direction="-1" aria-label="${escapeHtml(city.name)} nach oben" ${index === 0 ? 'disabled' : ''}>↑</button><button class="icon-button" data-action="move-city" data-index="${index}" data-direction="1" aria-label="${escapeHtml(city.name)} nach unten" ${index === state.cities.length - 1 ? 'disabled' : ''}>↓</button><button class="icon-button" data-action="remove-city" data-index="${index}" aria-label="${escapeHtml(city.name)} entfernen">×</button></div>` : `<span class="route-tag">Stopp ${index + 1}</span>`}</div>${editable && index < state.cities.length - 1 ? `<div class="route-divider"><a href="${mapsRoute(city.name, state.cities[index + 1].name)}" ${external}>↗ Verbindung mit ÖPNV ansehen</a></div>` : ''}`;
+    const expanded = editable && city.id === editingCityId;
+    return `<div class="route-item${editable ? ' route-item-editable' : ''}"><span class="route-number">${String(index + 1).padStart(2, '0')}</span><div class="route-info"><strong>${escapeHtml(city.name)}</strong><small>${escapeHtml(detail)}</small></div>${editable ? `<button class="route-toggle" data-action="toggle-city-controls" data-index="${index}" aria-expanded="${expanded}" aria-controls="city-actions-${index}" aria-label="${escapeHtml(city.name)}: Optionen ${expanded ? 'schließen' : 'öffnen'}">${expanded ? 'Schließen' : 'Bearbeiten'}</button><div class="route-controls" id="city-actions-${index}" ${expanded ? '' : 'hidden'}><button data-action="edit-city" data-index="${index}">Details ändern</button><button data-action="move-city" data-index="${index}" data-direction="-1" ${index === 0 ? 'disabled' : ''}>↑ Nach oben</button><button data-action="move-city" data-index="${index}" data-direction="1" ${index === state.cities.length - 1 ? 'disabled' : ''}>↓ Nach unten</button><button class="route-remove" data-action="remove-city" data-index="${index}">Entfernen</button></div>` : `<span class="route-tag">Stopp ${index + 1}</span>`}</div>${editable && index < state.cities.length - 1 ? `<div class="route-divider"><a href="${mapsRoute(city.name, state.cities[index + 1].name)}" ${external}>↗ Verbindung mit ÖPNV ansehen</a></div>` : ''}`;
   }).join('');
 }
 
@@ -88,7 +90,7 @@ function overview() {
 
 function itinerary() {
   return `${heading('DER WEG IST DAS ZIEL', 'Euer Reiseplan', 'Sammelt eure Stopps und bringt sie in die richtige Reihenfolge.', '<button class="button button-primary" data-action="add-city">＋ Stadt hinzufügen</button>')}
-    <div class="page-grid"><section class="card"><div class="card-heading"><div><h2>Die Route</h2><p>Reihenfolge mit den Pfeilen ändern.</p></div><span class="tag">${state.cities.length} Stopps</span></div>${routeList(true)}<div class="hint" style="margin-top:20px"><strong>Gut zu wissen:</strong> Die Beispielroute Tokio–Kyoto–Osaka ist ein Ausgangspunkt, keine automatisch optimierte Route. Verbindungen und Fahrzeiten bitte extern prüfen.</div></section><div class="stack"><section class="card"><div class="card-heading"><div><h2>Große Bahnhöfe, entspannt</h2><p>Ein paar Orientierungspunkte für Japan.</p></div></div><div class="station-list"><a href="${mapsSearch('Tokyo Station', 'Tokyo Japan')}" ${external}><strong>Tokyo Station ↗</strong><p>Wichtiger Shinkansen-Knoten. Bahnhof und Gleis vor Abfahrt prüfen.</p></a><a href="${mapsSearch('Shinjuku Station', 'Tokyo Japan')}" ${external}><strong>Shinjuku Station ↗</strong><p>Sehr groß: Ausgang und Bahngesellschaft vorher nachsehen.</p></a><a href="${mapsSearch('Kyoto Station', 'Kyoto Japan')}" ${external}><strong>Kyoto Station ↗</strong><p>Umstieg zwischen Shinkansen, Nahverkehr und Bussen.</p></a><a href="${mapsSearch('Shin-Osaka Station', 'Osaka Japan')}" ${external}><strong>Shin-Osaka Station ↗</strong><p>Shinkansen halten hier, nicht am Bahnhof Osaka.</p></a></div></section><div class="hint">✦ &nbsp; Die ÖPNV-Links öffnen Google Maps. Fahrpläne, Umstiege und Tickets dort beziehungsweise beim Betreiber prüfen.</div></div></div>`;
+    <div class="page-grid"><section class="card"><div class="card-heading"><div><h2>Die Route</h2><p>Wähle „Bearbeiten“, um einen Stopp zu ändern oder zu verschieben.</p></div><span class="tag">${state.cities.length} Stopps</span></div>${routeList(true)}<div class="hint" style="margin-top:20px"><strong>Gut zu wissen:</strong> Die Beispielroute Tokio–Kyoto–Osaka ist ein Ausgangspunkt, keine automatisch optimierte Route. Verbindungen und Fahrzeiten bitte extern prüfen.</div></section><div class="stack"><section class="card"><div class="card-heading"><div><h2>Große Bahnhöfe, entspannt</h2><p>Ein paar Orientierungspunkte für Japan.</p></div></div><div class="station-list"><a href="${mapsSearch('Tokyo Station', 'Tokyo Japan')}" ${external}><strong>Tokyo Station ↗</strong><p>Wichtiger Shinkansen-Knoten. Bahnhof und Gleis vor Abfahrt prüfen.</p></a><a href="${mapsSearch('Shinjuku Station', 'Tokyo Japan')}" ${external}><strong>Shinjuku Station ↗</strong><p>Sehr groß: Ausgang und Bahngesellschaft vorher nachsehen.</p></a><a href="${mapsSearch('Kyoto Station', 'Kyoto Japan')}" ${external}><strong>Kyoto Station ↗</strong><p>Umstieg zwischen Shinkansen, Nahverkehr und Bussen.</p></a><a href="${mapsSearch('Shin-Osaka Station', 'Osaka Japan')}" ${external}><strong>Shin-Osaka Station ↗</strong><p>Shinkansen halten hier, nicht am Bahnhof Osaka.</p></a></div></section><div class="hint">✦ &nbsp; Die ÖPNV-Links öffnen Google Maps. Fahrpläne, Umstiege und Tickets dort beziehungsweise beim Betreiber prüfen.</div></div></div>`;
 }
 
 function mapPreview() {
@@ -106,8 +108,8 @@ function places() {
   const filters = ['Alle', 'Anime', 'Tech', 'Essen', 'Kultur'];
   const list = recommendations.filter((place) => filter === 'Alle' || place.category === filter);
   return `${heading('KLEINE ENTDECKUNGEN', 'Orte entdecken', 'Ein paar Ideen für Japan – oder speichere deine eigenen Lieblingsorte.', '<button class="button button-primary" data-action="add-place">＋ Eigener Ort</button>')}
-    <div class="page-grid"><div><div class="filter-bar">${filters.map((item) => `<button class="filter ${filter === item ? 'active' : ''}" data-action="filter" data-filter="${item}" aria-pressed="${filter === item}">${item}</button>`).join('')}</div><div class="place-grid">${list.map((place) => { const saved = state.places.some((item) => item.id === place.id); return `<article class="place-card"><div class="place-art ${place.category.toLowerCase()}"><span>${place.icon}</span><span class="tag">${place.category}</span></div><div class="place-body"><h3>${escapeHtml(place.name)}</h3><p>${escapeHtml(place.city)} · ${escapeHtml(place.description)}</p><div class="place-actions"><button class="button ${saved ? 'button-soft' : 'button-primary'} button-small" data-action="save-place" data-id="${place.id}" ${saved ? 'disabled' : ''}>${saved ? '✓ Gespeichert' : '＋ Speichern'}</button><a class="button button-outline button-small" href="${mapsSearch(place.name, place.city)}" ${external} aria-label="${escapeHtml(place.name)} auf Google Maps öffnen">↗ Karte</a></div></div></article>`; }).join('')}</div><p class="muted">Ideen zur Inspiration, keine Live-Daten. Öffnungszeiten, Verfügbarkeit und Reservierungen vor dem Besuch prüfen.</p></div>
-    <div class="stack"><section class="card"><div class="card-heading"><div><h2>Eure Merkliste</h2><p>Orte, die ihr nicht vergessen wollt.</p></div><span class="tag">${state.places.length}</span></div><div class="saved-list">${state.places.length ? state.places.map((place) => `<div class="saved-item"><span class="mini-place-icon">⌖</span><div class="place-info"><strong>${escapeHtml(place.name)}</strong><small>${escapeHtml([place.city, place.category].filter(Boolean).join(' · ') || 'Eigener Ort')}</small></div><div class="saved-actions"><button class="icon-button" data-action="show-place" data-id="${escapeHtml(place.id)}" aria-label="${escapeHtml(place.name)} auf Karte zeigen">⌖</button><button class="icon-button" data-action="remove-place" data-id="${escapeHtml(place.id)}" aria-label="${escapeHtml(place.name)} entfernen">×</button></div></div>`).join('') : '<div class="empty">Hier ist noch Platz für eure Entdeckungen.</div>'}</div></section><section class="card"><div class="card-heading"><div><h2>Auf der Karte</h2><p>Wähle einen gespeicherten Ort aus.</p></div></div>${mapPreview()}</section></div></div>`;
+    <div class="page-grid places-page"><div class="stack"><section class="card"><div class="card-heading"><div><h2>Eure Merkliste</h2><p>Orte, die ihr nicht vergessen wollt.</p></div><span class="tag">${state.places.length}</span></div><div class="saved-list">${state.places.length ? state.places.map((place) => `<div class="saved-item"><span class="mini-place-icon">⌖</span><div class="place-info"><strong>${escapeHtml(place.name)}</strong><small>${escapeHtml([place.city, place.category].filter(Boolean).join(' · ') || 'Eigener Ort')}</small></div><div class="saved-actions"><button class="icon-button" data-action="show-place" data-id="${escapeHtml(place.id)}" aria-label="${escapeHtml(place.name)} auf Karte zeigen">⌖</button><button class="icon-button" data-action="remove-place" data-id="${escapeHtml(place.id)}" aria-label="${escapeHtml(place.name)} entfernen">×</button></div></div>`).join('') : '<div class="empty">Hier ist noch Platz für eure Entdeckungen.</div>'}</div></section><section class="card"><div class="card-heading"><div><h2>Auf der Karte</h2><p>Wähle einen gespeicherten Ort aus.</p></div></div>${mapPreview()}</section></div>
+    <section class="recommendations"><div class="recommendations-heading"><h2>Ideen für Japan</h2><p>Entdecke Orte und speichere deine Favoriten.</p></div><div class="filter-bar">${filters.map((item) => `<button class="filter ${filter === item ? 'active' : ''}" data-action="filter" data-filter="${item}" aria-pressed="${filter === item}">${item}</button>`).join('')}</div><div class="place-grid">${list.map((place) => { const saved = state.places.some((item) => item.id === place.id); return `<article class="place-card"><div class="place-art ${place.category.toLowerCase()}"><span>${place.icon}</span><span class="tag">${place.category}</span></div><div class="place-body"><h3>${escapeHtml(place.name)}</h3><p>${escapeHtml(place.city)} · ${escapeHtml(place.description)}</p><div class="place-actions"><button class="button ${saved ? 'button-soft' : 'button-primary'} button-small" data-action="save-place" data-id="${place.id}" ${saved ? 'disabled' : ''}>${saved ? '✓ Gespeichert' : '＋ Speichern'}</button><a class="button button-outline button-small" href="${mapsSearch(place.name, place.city)}" ${external} aria-label="${escapeHtml(place.name)} auf Google Maps öffnen">↗ Karte</a></div></div></article>`; }).join('')}</div><p class="muted">Ideen zur Inspiration, keine Live-Daten. Öffnungszeiten, Verfügbarkeit und Reservierungen vor dem Besuch prüfen.</p></section></div>`;
 }
 
 function balances() {
@@ -177,6 +179,11 @@ function openCity(index) {
     if (city) state.cities[index] = updated;
     else state.cities.push(updated);
   });
+  modal.addEventListener('close', () => {
+    const newIndex = city ? state.cities.findIndex((item) => item.id === city.id) : -1;
+    const selector = newIndex >= 0 ? `[data-action="toggle-city-controls"][data-index="${newIndex}"]` : '[data-action="add-city"]';
+    app.querySelector(selector)?.focus({ preventScroll: true });
+  }, { once: true });
 }
 
 function openPlace() {
@@ -241,6 +248,15 @@ app.addEventListener('click', (event) => {
   const { action } = button.dataset;
   if (action === 'add-city') return openCity();
   if (action === 'edit-city') return openCity(Number(button.dataset.index));
+  if (action === 'toggle-city-controls') {
+    const index = Number(button.dataset.index);
+    const city = state.cities[index];
+    if (!city) return;
+    editingCityId = editingCityId === city.id ? null : city.id;
+    render();
+    app.querySelector(`[data-action="toggle-city-controls"][data-index="${index}"]`)?.focus({ preventScroll: true });
+    return;
+  }
   if (action === 'add-place') return openPlace();
   if (action === 'add-person') return openPerson();
   if (action === 'add-expense') return openExpense();
@@ -250,7 +266,10 @@ app.addEventListener('click', (event) => {
     const to = from + Number(button.dataset.direction);
     if (to >= 0 && to < state.cities.length) [state.cities[from], state.cities[to]] = [state.cities[to], state.cities[from]];
   }
-  if (action === 'remove-city') state.cities.splice(Number(button.dataset.index), 1);
+  if (action === 'remove-city') {
+    state.cities.splice(Number(button.dataset.index), 1);
+    editingCityId = null;
+  }
   if (action === 'save-place') {
     const place = recommendations.find((item) => item.id === button.dataset.id);
     if (place && !state.places.some((item) => item.id === place.id)) { state.places.push(place); selectedPlaceId = place.id; toast('Ort gespeichert.'); }
@@ -260,6 +279,19 @@ app.addEventListener('click', (event) => {
   if (action === 'remove-expense') state.expenses = state.expenses.filter((expense) => expense.id !== button.dataset.id);
   save();
   render();
+  if (action === 'move-city') {
+    const index = state.cities.findIndex((city) => city.id === editingCityId);
+    if (index >= 0) {
+      const moveButton = app.querySelector(`[data-action="move-city"][data-index="${index}"][data-direction="${button.dataset.direction}"]`);
+      const focusTarget = moveButton && !moveButton.disabled ? moveButton : app.querySelector(`[data-action="toggle-city-controls"][data-index="${index}"]`);
+      focusTarget?.focus({ preventScroll: true });
+    }
+  }
+  if (action === 'remove-city') {
+    const index = Math.min(Number(button.dataset.index), state.cities.length - 1);
+    const selector = index >= 0 ? `[data-action="toggle-city-controls"][data-index="${index}"]` : '[data-action="add-city"]';
+    app.querySelector(selector)?.focus({ preventScroll: true });
+  }
 });
 
 document.querySelector('#edit-trip-button').addEventListener('click', openTrip);

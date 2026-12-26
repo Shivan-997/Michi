@@ -264,7 +264,7 @@ Der Stand in diesem Repository ist eine statische Browser-App ohne Framework und
 
 ### Reiseplan und Verkehr
 
-- Stopps anlegen, bearbeiten, mit Pfeilen verschieben und entfernen. Ein Stopp enthält einen Namen sowie optional Anreise, Abreise und eine Notiz.
+- Stopps anlegen und über „Bearbeiten“ ändern, verschieben oder entfernen. Ein Stopp enthält einen Namen sowie optional Anreise, Abreise und eine Notiz.
 - Ein Abreisedatum setzt ein Anreisedatum voraus und darf nicht davor liegen. Ein Tageskalender für einzelne Aktivitäten ist noch nicht vorhanden.
 - Zwischen benachbarten Stopps öffnet ein Link Google Maps mit den Namen der Stopps als Start und Ziel sowie „öffentliche Verkehrsmittel“ als Verkehrsmittel. Die gespeicherten Reisedaten werden dabei nicht an die Suche übergeben.
 - Für Tokyo Station, Shinjuku Station, Kyoto Station und Shin-Osaka Station gibt es kurze Orientierungshinweise und externe Kartenlinks. Die Hinweise sind fest hinterlegt und keine aktuelle Bahnhofsnavigation.
@@ -276,7 +276,7 @@ Der Stand in diesem Repository ist eine statische Browser-App ohne Framework und
 - Kategorie-Schaltflächen filtern diese Vorschläge. Eine freie Orts- oder Restaurant-Suche ist nicht integriert; die Merkliste wird durch die Kategorie-Schaltflächen nicht gefiltert.
 - Vorschläge können in der Merkliste gespeichert und wieder entfernt werden. Von einem Vorschlag aus lässt sich eine Google-Maps-Suche öffnen.
 - Eigene Orte können mit Namen, optionalem Link, Stadt oder Adresse und Kategorie angelegt werden. Ohne Link ist eine Stadt oder Adresse erforderlich. Nach dem Speichern lassen sich eigene Orte derzeit nur entfernen und neu anlegen, nicht bearbeiten.
-- Die Merkliste zeigt Name, Stadt oder Adresse und Kategorie. Bei mehreren gespeicherten Orten wählt man einen Ort für die Kartenvorschau aus. Eine gleichzeitige Darstellung aller Marker gibt es nicht.
+- Die Merkliste und die Kartenvorschau stehen vor den Empfehlungen. Die Merkliste zeigt Name, Stadt oder Adresse und Kategorie. Bei mehreren gespeicherten Orten wählt man einen Ort für die Kartenvorschau aus. Eine gleichzeitige Darstellung aller Marker gibt es nicht.
 - Für einen Ort mit bekannten Koordinaten zeigt die App einen Marker in einer eingebetteten OpenStreetMap-Karte. Ohne Koordinaten bleibt der Ort in der Liste und kann über seinen Original-Link oder eine externe Google-Maps-Suche geöffnet werden. Eigene Koordinaten lassen sich derzeit nicht manuell eingeben.
 - Empfehlungen, Öffnungszeiten und Reservierungen werden nicht live geprüft. Die fest hinterlegten Vorschläge sind keine vollständige oder automatisch bewertete Auswahl.
 
