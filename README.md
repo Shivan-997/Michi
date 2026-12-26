@@ -16,8 +16,10 @@ Dieses Dokument beschreibt die Produktidee, die fachlichen Anforderungen und den
 | Ausgaben | Lokale Ausgaben in JPY gleichmäßig teilen und Salden anzeigen | Gemeinsame Bearbeitung, dokumentierte Ausgleiche und später weitere Währungen |
 | Standort | Nicht vorhanden | Eigener Standort auf Abruf für gespeicherte Orte in der Nähe |
 | Zusammenarbeit | Keine Synchronisierung; Namen von Mitreisenden dienen nur der lokalen Kostenaufteilung | Berechtigte Mitglieder, Einladungen und geräteübergreifende Speicherung |
+| Android | Responsive Browser-App, noch keine APK | Installierbare Android-App mit lokaler Nutzung und Synchronisierung |
+| KI und Recherche | Nicht vorhanden | Optionale KI-Aufgaben mit persönlichem Zugang je Benutzer |
 
-Eine detaillierte Beschreibung des tatsächlich implementierten Stands steht in [Abschnitt 8](#8-aktueller-prototyp). Die Anforderungen in den Abschnitten 1 bis 7 beschreiben das gewünschte Produkt und sind keine Zusage, dass diese Funktionen bereits existieren.
+Eine detaillierte Beschreibung des tatsächlich implementierten Stands steht in [Abschnitt 8](#8-aktueller-prototyp). Die Anforderungen in den Abschnitten 1 bis 7 und das [Android-Zielbild mit TODOs](#10-zielbild-und-todos-android-synchronisierung-und-ki) beschreiben das gewünschte Produkt und sind keine Zusage, dass diese Funktionen bereits existieren.
 
 ## 1. Produktziel
 
@@ -50,7 +52,7 @@ Die App soll auf dem Smartphone gut funktionieren. Ein Desktop-Layout erleichter
 
 Die folgende Reihenfolge ist ein Vorschlag für die Produktentwicklung. Sie trennt ein nutzbares erstes gemeinsames Produkt von aufwendigeren Funktionen.
 
-### Erste Version einer echten Web-App
+### Erste Version einer gemeinsamen Android-App
 
 - Benutzerkonto, Anmeldung und sichere Zuordnung von Reisen zu Benutzern.
 - Reise erstellen, bearbeiten und berechtigte Personen einladen.
@@ -74,7 +76,7 @@ Ein direkter Link zu einem externen Verkehrsdienst reicht zunächst aus, solange
 - Freiwillige, zeitlich begrenzte Standortfreigabe an Mitreisende, falls dafür Bedarf besteht.
 - Detailinformationen zu großen Bahnhöfen und geeigneten Ausgängen oder Umstiegen.
 - Erweiterte Kostenaufteilung, mehrere Währungen und Wechselkurse.
-- Offline-Funktionen, Benachrichtigungen oder Kalenderintegration, sofern ein konkreter Bedarf besteht.
+- Erweiterte Offline-Funktionen über die zwischengespeicherten Reisedaten hinaus, Benachrichtigungen oder Kalenderintegration, sofern ein konkreter Bedarf besteht.
 
 ## 3. Fachliche Anforderungen
 
@@ -172,7 +174,7 @@ Fachliche Regeln:
 
 ### 3.7 Standortbezogene Vorschläge: Was kann ich jetzt unternehmen?
 
-Die App soll den eigenen Standort auf Abruf mit gespeicherten Orten verbinden. Zunächst dient der Standort nur den persönlichen Vorschlägen und wird nicht automatisch mit Mitreisenden geteilt. Diese Funktion ist für die erste gemeinsame Web-App vorgesehen und im bestehenden Prototyp noch nicht umgesetzt.
+Die App soll den eigenen Standort auf Abruf mit gespeicherten Orten verbinden. Zunächst dient der Standort nur den persönlichen Vorschlägen und wird nicht automatisch mit Mitreisenden geteilt. Diese Funktion ist für die erste gemeinsame Android-App vorgesehen und im bestehenden Prototyp noch nicht umgesetzt.
 
 Der erste Ablauf:
 
@@ -221,7 +223,7 @@ Die Oberfläche startet auf Deutsch. Mehrsprachigkeit ist sinnvoll, aber Umfang 
 
 ## 6. Technische Leitplanken für einen Neuaufbau
 
-Der konkrete Technologie-Stack ist nicht festgelegt. Eine echte gemeinsame Web-App benötigt jedoch dauerhafte serverseitige Speicherung, Benutzeridentität und eine serverseitige Prüfung der Berechtigungen. Ein möglicher kleiner Aufbau besteht aus responsivem Web-Frontend, Backend oder Backend-as-a-Service und relationaler Datenbank. Externe Dienste für Karten und Verkehr sollen austauschbar bleiben, ohne vorsorglich ein großes Plugin-System zu bauen.
+Für die Android-App sind Capacitor zur Wiederverwendung des bestehenden Web-Frontends sowie Firebase Authentication und Cloud Firestore als gemeinsamer Datendienst vorgeschlagen. Die endgültige Auswahl und Konfiguration sind noch nicht umgesetzt. Eine gemeinsame App benötigt dauerhafte serverseitige Speicherung, Benutzeridentität und eine serverseitige Prüfung der Berechtigungen. Ein zusätzlicher Backend-Dienst kommt nur für Funktionen hinzu, die ihn benötigen, etwa geschützte KI-Aufträge oder zulässige serverseitige Linkverarbeitung. Externe Dienste sollen austauschbar bleiben, ohne vorsorglich ein großes Plugin-System zu bauen.
 
 - **Zugriffsschutz:** Reisezugehörigkeit und Rollen bei jedem relevanten Lese- und Schreibzugriff serverseitig prüfen. Datenbankregeln müssen dieselbe Grenze absichern.
 - **Einladungen:** Zeitlich begrenzte, schwer zu erratende Einladungen verwenden. Einladungen, Mitgliedschaft und Zugriffsentzug müssen zusammenpassen.
@@ -233,7 +235,7 @@ Der konkrete Technologie-Stack ist nicht festgelegt. Eine echte gemeinsame Web-A
 - **Externe Dienste:** Preise, Quoten, Nutzungsbedingungen, Caching-Regeln, Quellenangaben, Datenschutz und Ausfallverhalten vor Integration prüfen. Die bestehende GitHub-Pages-Bereitstellung allein kann keinen eigenen Backend-Endpunkt ausführen.
 - **Deployment:** Entwicklungs- und Produktivumgebung trennen. Datenbankschema-Änderungen versionieren und mit einem Rückweg oder Wiederherstellungsplan versehen.
 
-## 7. Abnahmeszenarien für die gemeinsame Web-App
+## 7. Abnahmeszenarien für die gemeinsame App
 
 Diese Szenarien beschreiben den Zielzustand, nicht den aktuellen Prototyp.
 
@@ -307,7 +309,7 @@ Kurze Links wie `maps.app.goo.gl` und `goo.gl/maps` werden nicht aufgelöst. Sie
 
 ### Noch nicht vorhanden
 
-Anmeldung, Backend, Datenbank, Einladungen, geräteübergreifende Synchronisierung, gemeinsames Bearbeiten, Aktivitäten pro Tag, Standortzugriff und ortsabhängige Vorschläge, echte Verkehrsintegration, aktuelle Empfehlungssuche, automatische Routenoptimierung und dokumentierte Ausgleichszahlungen. Auch die oben beschriebenen Rollen, Sicherheits- und Betriebsanforderungen sind Zielzustand, keine Eigenschaften des Prototyps.
+Android-APK, Anmeldung, Backend, Datenbank, Einladungen, geräteübergreifende Synchronisierung, gemeinsames Bearbeiten, Aktivitäten pro Tag, Standortzugriff und ortsabhängige Vorschläge, echte Verkehrsintegration, aktuelle Empfehlungssuche, automatische Routenoptimierung, dokumentierte Ausgleichszahlungen und KI-Funktionen. Auch die oben beschriebenen Rollen, Sicherheits- und Betriebsanforderungen sind Zielzustand, keine Eigenschaften des Prototyps.
 
 ### Dateien
 
@@ -354,3 +356,77 @@ Vor oder während der Umsetzung mit dem Produkteigentümer klären:
 8. Wie werden bestehende lokale Daten exportiert und einer neuen Reise zugeordnet?
 9. Welche Sprachen, Datenschutzanforderungen, Hosting-Region und welches Budget gelten für den Produktivbetrieb?
 10. Welche Kriterien und Datenquellen sollen spätere persönliche Vorschläge berücksichtigen? Besteht Bedarf für die getrennte, freiwillige und zeitlich begrenzte Standortfreigabe innerhalb der Gruppe?
+
+## 10. Zielbild und TODOs: Android, Synchronisierung und KI
+
+Dieser Abschnitt ist ein Arbeitsauftrag für die spätere Entwicklung. **Alle Punkte sind geplant, nicht implementiert.** Der vorhandene Browser-Prototyp und seine Daten bleiben bis zu einer ausdrücklich bestätigten Migration erhalten. Aufgaben schrittweise umsetzen und nach jedem Abschnitt testen; keine Zugangsdaten, Firebase-Projekte oder kostenpflichtigen Dienste ohne Entscheidung des Produkteigentümers anlegen.
+
+### Zielarchitektur
+
+1. **Android-App:** Die vorhandene Oberfläche soll nach Möglichkeit mit Capacitor als installierbare APK weiterverwendet werden. Android steht zunächst im Vordergrund; ein vollständiger Kotlin-Neubau ist nicht Voraussetzung.
+2. **Lokale Nutzung und Synchronisierung:** Firebase Authentication und Cloud Firestore sind die bevorzugte Ausgangsbasis. Angemeldete Reisemitglieder sollen freigegebene Reisedaten lokal nutzen und bei bestehender Verbindung synchronisieren können.
+3. **Optionale KI:** Jeder Benutzer, der KI nutzen möchte, richtet seinen eigenen unterstützten KI-Zugang ein und trägt die Kosten seines Anbieters. Reiseplanung und Synchronisierung dürfen keinen KI-Zugang voraussetzen.
+4. **Backend nur bei Bedarf:** Für KI-Aufträge oder Recherche kann ein abgesicherter Backend-Dienst erforderlich sein. Firebase als Datenbank allein ist kein KI-Agent und löst keine Recherche aus.
+
+Die vorhandene GitHub-Pages-Webversion bleibt zunächst als Prototyp erhalten. Ob sie später parallel zur Android-App weiterentwickelt wird, ist offen.
+
+### TODO A: APK und bestehende App
+
+- [ ] Prüfen, wie sich das bestehende HTML, CSS und JavaScript mit Capacitor übernehmen lassen. Bestehende Navigation, Reiseplanung, Orte und Ausgaben erhalten; kein vollständiger Neubau ohne Begründung.
+- [ ] Android-Projekt, Entwicklungs-Build und installierbare Test-APK einrichten. Installation, Start, Formulare, Links und Karten auf mindestens einem echten Android-Gerät prüfen.
+- [ ] Festlegen, welche App-Dateien für die lokale Nutzung mitgeliefert werden. Externe Karten, Schriftarten und Bilder nicht als automatisch offline verfügbar behandeln.
+- [ ] APK-Signierung und Updates dokumentieren. Den Signaturschlüssel sicher aufbewahren und niemals ins Repository oder in die APK legen. Aktualisierungen müssen mit der passenden Signatur installierbar sein.
+- [ ] Verteilung und Updates für die private Gruppe klären. APK-Installation und spätere Updates erfolgen ohne Play Store nicht automatisch; eine spätere Store-Veröffentlichung ist nicht beschlossen.
+
+### TODO B: Anmeldung, Reisen und Synchronisierung
+
+- [ ] Firebase-Projekt, Hosting-Region, Kostenmodell und Anmeldeverfahren vor Einrichtung mit dem Produkteigentümer abstimmen. Firebase Authentication und Firestore als erste Option prüfen, nicht als kostenlos oder unbegrenzt voraussetzen.
+- [ ] Eindeutige Benutzer- und Reisemitglieds-IDs einführen. Personen dürfen für Berechtigungen und historische Ausgaben nicht nur anhand ihres Anzeigenamens identifiziert werden.
+- [ ] Reisen und Mitgliedschaften mit Einladungs- und Entzugsablauf umsetzen. Berechtigungen mit Firestore Security Rules für jede Reise und zugehörige Daten durchsetzen; bloßes Verbergen von Schaltflächen reicht nicht.
+- [ ] Stopps, Orte und Ausgaben getrennt und mit stabilen IDs speichern, statt die gesamte Reise bei jeder Änderung als ein einziges Dokument zu überschreiben. Nur freigegebene Mitglieder erhalten Zugriff.
+- [ ] Synchronisierungszustände wie „ausstehend“, „synchronisiert“ und „fehlgeschlagen“ anzeigen. Ablehnungen durch Berechtigungsregeln oder Netzwerkfehler dürfen nicht wie erfolgreiche Synchronisierung wirken.
+- [ ] Offline-Verhalten auf Android testen: Was kann nach einer ersten erfolgreichen Anmeldung und Synchronisierung ohne Internet gelesen oder geändert werden? Nur bereits lokal vorhandene Daten sind ohne Netz verfügbar. Bei Capacitor unterscheiden sich natives Firestore-SDK und Web-SDK; deren Cache-Verhalten darf nicht gleichgesetzt werden.
+- [ ] Gleichzeitige und Offline-Änderungen an demselben Eintrag behandeln. Firestore verwendet standardmäßig „last write wins“ für Änderungen am selben Dokument. Die App muss Konflikte, insbesondere bei Ausgaben und Reihenfolgen, erkennen oder auf andere nachvollziehbare Weise verhindern, dass Änderungen unbemerkt verloren gehen. Transaktionen benötigen je nach Vorgang eine Online-Verbindung.
+- [ ] Kosten, Lese- und Schreibzugriffe, Backups, Wiederherstellung und Löschung testen. Sicherheitsregeln sowie Verhalten bei entzogenem Zugriff prüfen. Falls ein Backend mit privilegierten Admin-SDKs arbeitet, muss es Zugriff selbst prüfen, da solche Zugriffe Firestore Security Rules umgehen können.
+
+### TODO C: Vorhandene lokale Daten übernehmen
+
+- [ ] Vor der Migration eine ausdrücklich gestartete Exportmöglichkeit für `michi-trip-v1` im bisherigen Browser-Prototyp vorsehen. Der Browserspeicher und der Speicher der installierten App sind getrennte Umgebungen; ein automatischer Zugriff auf die Browserdaten darf nicht vorausgesetzt werden.
+- [ ] Import in der Android-App mit Vorschau und Bestätigung ermöglichen. Reise, Stopps, Orte, Reihenfolge, Personen und Ausgaben einschließlich Zahlenden und Beteiligten prüfen und auf stabile neue IDs abbilden.
+- [ ] Mehrdeutige Personennamen oder Konflikte vor dem Import anzeigen und eine Zuordnung ermöglichen. Die ursprünglichen Browserdaten nicht automatisch löschen oder in ein Konto hochladen.
+- [ ] Import erneut ausführen und Abbruch beziehungsweise Fehler testen: keine stillen Duplikate, keine verlorenen Ausgaben und ein dokumentierter Rückweg zur gesicherten Ausgangsversion.
+
+### TODO D: Persönlicher KI-Zugang und Recherche
+
+Der geplante Standard ist **ein persönlicher KI-API-Key pro Benutzer**, sofern die Person die optionale KI nutzen möchte. Ein API-Key eines Modellanbieters ist nicht dasselbe wie ein privates GitHub-Copilot-Abo. Ein Chat-Abonnement enthält nicht automatisch API-Guthaben. Anbieter, Modell und Kostenrahmen sind vor der Implementierung noch auszuwählen; zuerst reicht ein unterstützter Anbieter.
+
+- [ ] Eine optionale Einstellung für Anbieter und persönlichen Zugang anbieten. Benutzer können ihren Zugang prüfen, ersetzen und entfernen. Andere Reisemitglieder dürfen den Key weder sehen noch verwenden.
+- [ ] Keine Schlüssel im Quellcode, in der APK, in Browser-`localStorage`, im Klartext in Firestore, in Logs oder in Crash-Berichten ablegen. Lokale Android-Zugangsdaten über eine etablierte, plattformgeeignete Lösung mit Android Keystore schützen und nicht in ungeschützte Geräte-Backups aufnehmen. Keine eigene kryptografische Implementierung entwickeln.
+- [ ] Klären, ob eine Anfrage direkt vom Gerät oder über ein Backend erfolgt. Falls das Backend einen Key für einen angeforderten Auftrag benötigt, darf es ihn nur nach authentifizierter, autorisierter Anfrage entgegennehmen, nur für die erforderliche Verarbeitung verwenden und nicht protokollieren oder an andere Benutzer weitergeben. Transport und Verarbeitung müssen geschützt sein.
+- [ ] Standardmäßig keine dauerhafte serverseitige Schlüsselspeicherung voraussetzen. Später automatisch startende Jobs benötigen jedoch einen zum Startzeitpunkt serverseitig verfügbaren Zugang; das erfordert eine gesonderte Entscheidung, Einwilligung, geeignete Geheimnisverwaltung, Zugriffskontrolle und Löschmöglichkeit. Ein bereits gestarteter Auftrag kann je nach Implementierung auch nach Verbindungsabbruch weiterlaufen.
+- [ ] Für ein späteres Copilot-Angebot separat prüfen, ob eine Anmeldung je Benutzer über das offizielle Copilot SDK und GitHub OAuth zu Lizenz, Datenschutz und Betrieb passt. Einen Anbieter-API-Key nicht als Copilot-Zugang ausgeben und das persönliche Copilot-Konto des Produkteigentümers nicht stillschweigend für Freunde verwenden.
+- [ ] Ein kleines erstes KI-Szenario festlegen, zum Beispiel eine Recherche zu einem gespeicherten Ort. Nutzungs- und Kostenhinweise, Limits sowie Fehler bei ungültigem Key, fehlendem Guthaben, Zeitüberschreitung und Netzwerkabbruch anzeigen.
+- [ ] Für aktuelle Informationen geeignete, zulässige Such- oder Datenanbieter auswählen. Verfügbarkeit von Websuche, Fahrplänen, Öffnungszeiten oder Preisen nicht allein wegen eines KI-Modells annehmen. Quellen und Abrufzeit anzeigen, sofern verfügbar; Unbekanntes als unbekannt kennzeichnen.
+- [ ] Vor Übertragung von Reiseinhalten an einen KI- oder Suchanbieter erkennbar machen, welche Daten geteilt werden. Standort und andere persönliche Daten nur soweit erforderlich und nach entsprechender Zustimmung verwenden.
+- [ ] KI-Ergebnisse zunächst als Vorschlag anzeigen. Änderungen an gemeinsamen Reisen, Ausgaben oder Orten nur nach ausdrücklicher Bestätigung und regulärer Berechtigungsprüfung speichern. Keine uneingeschränkte Ausführung von Shell-Befehlen, Dateizugriffen oder externen Aktionen durch den Agenten freigeben.
+
+### Abnahme für den Arbeitsauftrag
+
+- [ ] Eine signierte Test-APK lässt sich installieren und mit derselben Signatur aktualisieren. Bestehende Grundfunktionen bleiben benutzbar.
+- [ ] Zwei eingeladene Benutzer sehen dieselbe Reise auf zwei Android-Geräten. Eine nicht eingeladene Person erhält auch bei direktem Datenbankzugriff keine Reisedaten.
+- [ ] Auf einem zuvor synchronisierten Gerät sind ausgewählte Reisedaten offline verfügbar. Offline-Änderungen zeigen ihren ausstehenden Zustand; nach Wiederverbindung werden Erfolge, Ablehnungen und Konflikte korrekt angezeigt.
+- [ ] Ein aus dem bisherigen Browser exportierter Beispieldatensatz lässt sich nach Bestätigung importieren. Personen und Ausgaben bleiben korrekt zugeordnet; der ursprüngliche Datensatz bleibt erhalten.
+- [ ] Ein Benutzer ohne KI-Key kann Reisen und Ausgaben nutzen. Mit eigenem gültigem Key kann er ein freigegebenes KI-Szenario ausführen; andere Benutzer können den Key nicht lesen oder damit Anfragen auslösen.
+- [ ] Schlüssel tauchen weder in APK, Repository, Firestore-Reisedokumenten noch in Anwendungslogs auf. Ersetzen, Entfernen, ungültiger Key und fehlendes Guthaben sind getestet.
+- [ ] Ein KI-Vorschlag verändert keine gemeinsamen Reisedaten ohne Bestätigung. Quellen und Grenzen von Rechercheergebnissen sind sichtbar; Tests verwenden Mocks und lösen keine unbeabsichtigten kostenpflichtigen Anfragen aus.
+
+### Vor Umsetzung entscheiden
+
+- Wer sind die ersten Benutzer und wie melden sie sich an: beispielsweise Google-Konto oder E-Mail? Wie werden Einladungen angenommen?
+- Welche Android-Versionen und Geräte müssen unterstützt werden? Wird ausschließlich eine private APK-Verteilung angestrebt?
+- Welcher KI-Anbieter und welches Modell sollen zuerst unterstützt werden? Ist der persönliche Anbieter-Key der einzige erste Zugang oder wird später zusätzlich GitHub-Copilot-Anmeldung gewünscht?
+- Welche konkrete Recherche soll der erste KI-Auftrag erledigen, und darf sie nur auf Abruf oder später auch zeitgesteuert laufen?
+- Welche Firebase- und KI-Kosten sind akzeptabel? Welche Region, Datenschutz- und Löschanforderungen gelten?
+- Welche Konfliktregel ist für gleichzeitige Änderungen an Stopps, Reihenfolge und Ausgaben fachlich akzeptabel?
+
+Referenzen: [Capacitor](https://capacitorjs.com/docs), [Firestore: Offline-Daten](https://firebase.google.com/docs/firestore/manage-data/enable-offline), [Firebase Security Rules](https://firebase.google.com/docs/rules), [Copilot SDK: GitHub OAuth](https://docs.github.com/en/copilot/how-tos/copilot-sdk/setup/github-oauth).
