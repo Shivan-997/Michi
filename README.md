@@ -4,6 +4,21 @@ Michi ist eine Reiseplanungs-App für Einzelreisende und Gruppen. Sie soll Reise
 
 Dieses Dokument beschreibt die Produktidee, die fachlichen Anforderungen und den aktuellen Prototyp. Es dient als Grundlage für eine Weiterentwicklung oder einen Neuaufbau. **Der beschriebene Zielzustand ist noch nicht umgesetzt.**
 
+## Funktionsübersicht
+
+| Bereich | Aktueller Prototyp | Geplante Weiterentwicklung |
+| --- | --- | --- |
+| Reise | Eine lokale Reise mit frei änderbarem Namen und Übersicht | Mehrere Reisen mit Benutzerkonten und Einladungen |
+| Reiseplan | Stopps mit Daten und Notizen manuell verwalten und sortieren | Tagesaktivitäten und begründete Vorschläge für die Städtefolge |
+| Verkehr | Google-Maps-Verbindungen zwischen Stopps und Hinweise zu japanischen Bahnhöfen | Vergleich aktueller Zug-, Bus- und Nahverkehrsverbindungen, abhängig von verfügbaren Daten |
+| Orte | Feste Japan-Auswahl, eigene Orte, Merkliste und Karte für einen Ort mit Koordinaten | Ortssuche, aktuellere Empfehlungen und gemeinsame Ortslisten |
+| Kartenlinks | Angaben aus unterstützten vollständigen Google-Maps-Links vorschlagen; kurze Links manuell ergänzen | Kurze Links über einen geeigneten Dienst auflösen, sofern möglich und zulässig |
+| Ausgaben | Lokale Ausgaben in JPY gleichmäßig teilen und Salden anzeigen | Gemeinsame Bearbeitung, dokumentierte Ausgleiche und später weitere Währungen |
+| Standort | Nicht vorhanden | Eigener Standort auf Abruf für gespeicherte Orte in der Nähe |
+| Zusammenarbeit | Keine Synchronisierung; Namen von Mitreisenden dienen nur der lokalen Kostenaufteilung | Berechtigte Mitglieder, Einladungen und geräteübergreifende Speicherung |
+
+Eine detaillierte Beschreibung des tatsächlich implementierten Stands steht in [Abschnitt 8](#8-aktueller-prototyp). Die Anforderungen in den Abschnitten 1 bis 7 beschreiben das gewünschte Produkt und sind keine Zusage, dass diese Funktionen bereits existieren.
+
 ## 1. Produktziel
 
 Eine Reisegruppe soll eine Reise gemeinsam vorbereiten und während der Reise nutzen können:
@@ -237,23 +252,62 @@ Automatisierte Tests sollten mindestens Berechtigungen, Einladungen, Rundung und
 
 ## 8. Aktueller Prototyp
 
-Der Stand in diesem Repository ist eine statische Browser-App ohne Framework und ohne Backend. Er dient zur Erprobung von Oberfläche und Grundidee.
+Der Stand in diesem Repository ist eine statische Browser-App ohne Framework und ohne Backend. Er dient zur Erprobung von Oberfläche und Grundidee. Die folgenden Funktionen sind im Code vorhanden; Zielvorstellungen stehen getrennt davon in Abschnitt 3.
 
-### Bereits vorhanden
+### Übersicht und Bedienung
 
-- Übersicht, Reiseplan, Ortsansicht und Ausgabenansicht mit responsivem Layout.
-- Eine lokal gespeicherte Beispielreise mit Tokio, Kyoto und Osaka. Stopps lassen sich bearbeiten, datieren, sortieren und entfernen.
-- Eine kleine fest hinterlegte Auswahl japanischer Orte. Eigene Orte lassen sich manuell oder anhand von Angaben in einem vollständigen Google-Maps-Link hinzufügen.
-- Kategorien werden bei Links anhand einfacher Schlüsselwörter vorgeschlagen und können vor dem Speichern geändert werden. Vorhandene Koordinaten ermöglichen eine OpenStreetMap-Vorschau; sonst öffnet die App den Original-Link oder eine externe Suche.
-- Kurze Google-Maps-Links werden gespeichert, aber nicht aufgelöst. Name und Kategorie müssen dann manuell ergänzt werden.
-- Mitreisende und Ausgaben lassen sich lokal erfassen. Beträge sind auf ganze JPY begrenzt; ausgewählte Beteiligte teilen gleichmäßig. Die App zeigt Salden, aber keine erfassten Ausgleichszahlungen.
-- Verbindungslinks öffnen Google Maps. Die App selbst liefert keine Live-Fahrpläne oder optimierte Städtefolge.
+- Die Oberfläche ist auf Deutsch und passt sich an Desktop und Smartphone an. Auf großen Bildschirmen befindet sich die Navigation oben, auf kleinen unten.
+- Es gibt vier Bereiche: **Übersicht**, **Reiseplan**, **Orte entdecken** und **Ausgaben**. Die Bereiche sind auch über URL-Fragmente wie `#itinerary` erreichbar.
+- Auf der Übersicht stehen Reisename, Anzahl der Stopps, Anzahl der gespeicherten Orte und Summe der erfassten Ausgaben. Links führen zu den jeweiligen Bereichen.
+- Der Reisename lässt sich über die Schaltfläche in der Kopfzeile ändern. Der Prototyp verwaltet eine Reise pro Browserspeicher, nicht mehrere unabhängige Reisen.
+- Ein neuer Browserspeicher startet mit „Japan-Abenteuer“, den Stopps Tokio, Kyoto und Osaka sowie zwei vorgemerkten Orten: Akihabara und Nishiki-Markt. Diese Angaben sind Beispiele und lassen sich entfernen oder ändern, soweit die jeweilige Funktion dies unterstützt.
+
+### Reiseplan und Verkehr
+
+- Stopps anlegen, bearbeiten, mit Pfeilen verschieben und entfernen. Ein Stopp enthält einen Namen sowie optional Anreise, Abreise und eine Notiz.
+- Ein Abreisedatum setzt ein Anreisedatum voraus und darf nicht davor liegen. Ein Tageskalender für einzelne Aktivitäten ist noch nicht vorhanden.
+- Zwischen benachbarten Stopps öffnet ein Link Google Maps mit den Namen der Stopps als Start und Ziel sowie „öffentliche Verkehrsmittel“ als Verkehrsmittel. Die gespeicherten Reisedaten werden dabei nicht an die Suche übergeben.
+- Für Tokyo Station, Shinjuku Station, Kyoto Station und Shin-Osaka Station gibt es kurze Orientierungshinweise und externe Kartenlinks. Die Hinweise sind fest hinterlegt und keine aktuelle Bahnhofsnavigation.
+- Die Reihenfolge wird manuell festgelegt. Die App berechnet weder die optimale Städtefolge noch eigene Fahrzeiten, Preise, Fahrpläne oder Live-Verbindungen.
+
+### Orte entdecken und speichern
+
+- Die App enthält neun fest hinterlegte Japan-Vorschläge aus den Kategorien Anime, Tech, Essen und Kultur. Dazu gehören beispielsweise Nakano Broadway, teamLab Borderless, Fushimi Inari-Taisha und Dotonbori.
+- Kategorie-Schaltflächen filtern diese Vorschläge. Eine freie Orts- oder Restaurant-Suche ist nicht integriert; die Merkliste wird durch die Kategorie-Schaltflächen nicht gefiltert.
+- Vorschläge können in der Merkliste gespeichert und wieder entfernt werden. Von einem Vorschlag aus lässt sich eine Google-Maps-Suche öffnen.
+- Eigene Orte können mit Namen, optionalem Link, Stadt oder Adresse und Kategorie angelegt werden. Ohne Link ist eine Stadt oder Adresse erforderlich. Nach dem Speichern lassen sich eigene Orte derzeit nur entfernen und neu anlegen, nicht bearbeiten.
+- Die Merkliste zeigt Name, Stadt oder Adresse und Kategorie. Bei mehreren gespeicherten Orten wählt man einen Ort für die Kartenvorschau aus. Eine gleichzeitige Darstellung aller Marker gibt es nicht.
+- Für einen Ort mit bekannten Koordinaten zeigt die App einen Marker in einer eingebetteten OpenStreetMap-Karte. Ohne Koordinaten bleibt der Ort in der Liste und kann über seinen Original-Link oder eine externe Google-Maps-Suche geöffnet werden. Eigene Koordinaten lassen sich derzeit nicht manuell eingeben.
+- Empfehlungen, Öffnungszeiten und Reservierungen werden nicht live geprüft. Die fest hinterlegten Vorschläge sind keine vollständige oder automatisch bewertete Auswahl.
+
+### Eigene Orte aus Kartenlinks
+
+1. Unter **Orte entdecken → Eigener Ort** einen Link einfügen.
+2. Bei unterstützten vollständigen Google-Maps-Links liest die App verfügbare Angaben aus dem Link selbst. Je nach Link können das Name, Adresstext und Koordinaten sein.
+3. Anhand einfacher Schlüsselwörter schlägt sie gegebenenfalls Anime, Tech, Essen oder Kultur vor; sonst bleibt die Kategorie „Sonstiges“. Die Angaben können vor dem Speichern korrigiert werden.
+4. Die App speichert den Original-Link und öffnet ihn bei Bedarf erneut. Koordinaten aus einem bloßen Kartenausschnitt werden nicht als exakte Ortsposition übernommen.
+
+Kurze Links wie `maps.app.goo.gl` und `goo.gl/maps` werden nicht aufgelöst. Sie können gespeichert werden, aber Name und Kategorie müssen manuell ergänzt werden. Andere HTTP- oder HTTPS-Links lassen sich ebenfalls speichern; Ortsdaten liest die App daraus nicht aus. Ein Link allein garantiert keine vollständigen oder korrekten Ortsinformationen.
+
+### Mitreisende und Ausgaben
+
+- Die lokale Personenliste startet mit „Du“. Weitere Namen können hinzugefügt werden; gleiche Namen werden unabhängig von Groß- und Kleinschreibung abgelehnt. Namen lassen sich aktuell nicht bearbeiten oder entfernen und entsprechen keinen Benutzerkonten.
+- Eine Ausgabe besteht aus Beschreibung, Betrag, zahlender Person und ausgewählten Beteiligten. Zulässig sind ganze Beträge von 1 bis 1.000.000.000 JPY; andere Währungen und Nachkommastellen stehen nicht zur Verfügung.
+- Die zahlende Person muss nicht zu den Beteiligten gehören. Mindestens eine Person muss ausgewählt sein. Neue Personen werden nicht automatisch an bereits gespeicherten Ausgaben beteiligt.
+- Die App teilt den Betrag gleichmäßig auf. Verbleibende einzelne Yen verteilt sie in der angezeigten Reihenfolge der ausgewählten Beteiligten.
+- Die Ausgabenliste zeigt die Gesamtsumme und die einzelnen Einträge. Ausgaben lassen sich löschen, aber nicht bearbeiten; sie besitzen derzeit kein erfasstes Ausgabedatum.
+- Unter **So steht ihr da** zeigt ein positiver Saldo, dass die Person insgesamt Geld zurückbekommt; ein negativer Saldo zeigt eine Schuld gegenüber der Gruppe. Die App zeigt weder konkrete Zahlungsvorschläge noch dokumentiert oder veranlasst sie Ausgleichszahlungen.
+
+### Speicherung, Datenschutz und externe Dienste
+
+- Reise, Stopps, Orte, Personen und Ausgaben speichert der Browser lokal unter `michi-trip-v1`. Nach erneutem Laden im selben Browser und Ursprung sind gespeicherte Änderungen weiterhin vorhanden, sofern der Browserspeicher verfügbar ist.
+- Ein anderer Browser, ein anderes Gerät oder ein anderer Ursprung, etwa ein anderer Port oder die GitHub-Pages-Adresse, erhält nicht automatisch dieselben Daten. Gelöschte Browserdaten sind ohne eigene Sicherung verloren. Export und Import sind nicht eingebaut.
+- Michi besitzt im Prototyp keinen eigenen Server zur Datenspeicherung. Beim Laden externer Ressourcen können Anbieter jedoch technische Verbindungsdaten erhalten: Schriftarten kommen von Google Fonts, das Titelbild von Unsplash und die Kartenvorschau von OpenStreetMap. Externe Google-Maps-Links übergeben die für die Suche verwendeten Ortsangaben an Google Maps.
+- Bei einem Speicherfehler zeigt die App eine Meldung. Die gerade angezeigten Änderungen sind dann nicht als dauerhaft gespeichert anzusehen.
 
 ### Noch nicht vorhanden
 
-Anmeldung, Backend, Datenbank, Einladungen, geräteübergreifende Synchronisierung, gemeinsames Bearbeiten, Aktivitäten pro Tag, echte Verkehrsintegration, aktuelle Empfehlungssuche, automatische Routenoptimierung und dokumentierte Ausgleichszahlungen. Auch die oben beschriebenen Rollen, Sicherheits- und Betriebsanforderungen sind Zielzustand, keine Eigenschaften des Prototyps.
-
-Alle Daten liegen derzeit im `localStorage` des jeweiligen Browsers unter `michi-trip-v1`. Browserdaten können gelöscht werden und sind kein Backup. Karten, Schriftarten und das Titelbild verwenden externe Ressourcen. Einträge, Empfehlungen, Öffnungszeiten und Verkehrsinformationen werden nicht live überprüft.
+Anmeldung, Backend, Datenbank, Einladungen, geräteübergreifende Synchronisierung, gemeinsames Bearbeiten, Aktivitäten pro Tag, Standortzugriff und ortsabhängige Vorschläge, echte Verkehrsintegration, aktuelle Empfehlungssuche, automatische Routenoptimierung und dokumentierte Ausgleichszahlungen. Auch die oben beschriebenen Rollen, Sicherheits- und Betriebsanforderungen sind Zielzustand, keine Eigenschaften des Prototyps.
 
 ### Dateien
 
